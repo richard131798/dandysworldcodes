@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RefundPolicy from '@mf/core/legal/RefundPolicy.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title="Affiliate Disclosure & Refund Policy | DW Codes"
+  description="Editorial affiliate disclosure and third-party refund information for free tools and gaming gear recommendations on Dandy's World Codes."
+  fileName="Disclosure_Refund.fig"
+>
+  <RefundPolicy site={SITE} />
+</BaseLayout>

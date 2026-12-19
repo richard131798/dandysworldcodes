@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { DW_GUIDES, ROBLOX_GAME_URL } from '../../data/dw-data';
+
+const faqs = [
+  {
+    q: 'Which Dandy\'s World guide should a brand-new player read first?',
+    a: 'Start with How to Redeem Codes (claim +50 free Ichor via ICHOR), then read Fastest Ichor Farming to unlock Tisha (500 Ichor) and Rodger (1,000 Ichor) in your first 2 hours.',
+  },
+  {
+    q: 'Are all 2026 Trinket and Floor 20+ numbers tested on live Roblox servers?',
+    a: 'Yes. Every Ichor payout (+10/machine, +5/floor), Research % (+14% with Rodger), and Trinket percentage (+15% Walk Speed) reflects live 2026 BlushCrunch Studio patches.',
+  },
+  {
+    q: 'How fast can you reach Floor 20 with a 4-player lobby?',
+    a: 'A balanced 4-Toon squad (Pebble, Vee, Shelly, Astro/Sprout) reaches Floor 20 in 40 to 50 mins with an 85%+ clear rate.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: "Dandy's World 2026 Strategy Guides",
+    url: `${SITE.url}/guides/`,
+    numberOfItems: DW_GUIDES.length,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Dandy's World Guides (2026) | DW Codes"
+  description="Answer-first 2026 Dandy's World guides covering code redemption, 900+ Ichor/hr farming, Rodger 2x Twisted Research, Trinket combos, and Floor 20+ survival."
+  jsonLd={jsonLd}
+  fileName="Strategy_Guides_2026.fig"
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+    <header class="space-y-4">
+      <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase" style="background:var(--surface);border:1px solid var(--border);color:var(--fig-coral)">
+        5 Verified Playbooks · Updated April 2026
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Dandy's World Strategy Guides (2026)
+      </h1>
+      <p class="text-base max-w-3xl leading-relaxed" style="color:var(--muted)">
+        Concrete, data-backed walkthroughs for <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--fig-blue)">Dandy's World on roblox.com</a>—covering lobby code redemption, 900+ Ichor/hr routes, 2x Twisted Research capsules, and Floor 20+ meta team comps. Pair these with our <a href="/calculator/" class="underline font-semibold" style="color:var(--fig-blue)">Ichor Grind Calculator</a>.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <a href="/codes/" class="fig-pill-primary px-4 py-2 text-xs">Active Codes Vault →</a>
+        <a href="/#ichor-calc" class="fig-pill-secondary px-4 py-2 text-xs">Ichor Calculator</a>
+        <button
+          type="button"
+          data-copy-text="Dandy's World 2026 Quick Start: 1) Redeem ICHOR (+50) 2) Buy Tisha (500) 3) Buy Rodger (1,000) for 2x Research 4) Farm Floor 15+ (900 Ichor/hr) — dandysworldcodes.com/guides/"
+          class="fig-pill-secondary px-4 py-2 text-xs font-mono cursor-pointer"
+        >
+          Copy Quick-Start Roadmap
+        </button>
+      </div>
+    </header>
+
+    <!-- Guide Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {DW_GUIDES.map((g) => (
+        <a href={`/guides/${g.slug}/`} class="ui-card p-6 flex flex-col justify-between gap-4 transition">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="rounded-full px-2.5 py-0.5 font-bold text-white" style={`background:${g.accent}`}>{g.category}</span>
+              <span style="color:var(--muted)">{g.readMins} mins · {g.updated}</span>
+            </div>
+            <h2 class="text-lg font-extrabold leading-snug" style="color:var(--ink)">{g.title}</h2>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{g.quickAnswer}</p>
+          </div>
+          <span class="text-xs font-bold" style="color:var(--fig-blue)">Open Playbook →</span>
+        </a>
+      ))}
+    </section>
+
+    <!-- Quick Reference Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-extrabold" style="color:var(--ink)">2026 Core Progression Benchmarks</h2>
+      <div class="dw-table-wrap">
+        <table class="dw-table">
+          <thead>
+            <tr>
+              <th>Goal</th>
+              <th>Recommended Guide</th>
+              <th>Key Metric</th>
+              <th>Time Investment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="font-bold">Claim Free Ichor</td>
+              <td><a href="/guides/how-to-redeem-codes/" class="underline font-semibold" style="color:var(--fig-blue)">How to Redeem Codes</a></td>
+              <td class="font-mono">50 - 300 Ichor</td>
+              <td class="font-mono">1 min</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Max Hourly Ichor</td>
+              <td><a href="/guides/fastest-ichor-farming/" class="underline font-semibold" style="color:var(--fig-blue)">Fastest Ichor Farming</a></td>
+              <td class="font-mono">900 - 1,250 Ichor/hr</td>
+              <td class="font-mono">35 mins/run</td>
+            </tr>
+            <tr>
+              <td class="font-bold">100% Main Research</td>
+              <td><a href="/guides/twisted-research-guide/" class="underline font-semibold" style="color:var(--fig-blue)">Twisted Research Guide</a></td>
+              <td class="font-mono">14% per floor (Rodger)</td>
+              <td class="font-mono">8 encounters</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Endgame Builds</td>
+              <td><a href="/guides/best-trinket-combos/" class="underline font-semibold" style="color:var(--fig-blue)">Best Trinket Combos</a></td>
+              <td class="font-mono">+15% Walk / 2x SC</td>
+              <td class="font-mono">100% Uptime</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Clear Floor 20+</td>
+              <td><a href="/guides/floor-20-survival-guide/" class="underline font-semibold" style="color:var(--fig-blue)">Floor 20+ Survival</a></td>
+              <td class="font-mono">85%+ 4-Toon Clear</td>
+              <td class="font-mono">45 mins</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Takeaways & When to Skip -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="fig-block-lime p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">Essential 2026 Rules</h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+          <li>Redeem <code class="font-mono font-bold">ICHOR</code> in the Gardenview Lobby before your first run.</li>
+          <li>Buy Tisha (500 Ichor) and Rodger (1,000 Ichor) before saving 4,500 Ichor for a Main Toon.</li>
+          <li>Never bring one-time Floor 1 Trinkets (Fancy Purse / Coin Purse) into Floor 20+ endurance lobbies.</li>
+          <li>Always keep 50%+ Stamina before the final machine triggers Panic Mode.</li>
+        </ul>
+      </div>
+
+      <div class="fig-block-coral p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">When to Skip Guide Meta</h2>
+        <p class="text-sm leading-relaxed">
+          Skip strict Floor 20+ meta compositions if you are playing casually with friends under Floor 10 or completing specific Toon Mastery quests (like Toodles, Brightney, or Cosmo Mastery). Use our <a href="/tier-list/" class="underline font-bold">Tier List &amp; Synergy Builder</a> to swap in any Mastery Toon without breaking your lobby's extraction pace.
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="fig-block-cream p-6 space-y-4">
+      <h2 class="text-2xl font-extrabold">Guides FAQ</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {faqs.map((f) => (
+          <div class="rounded-2xl border p-4 space-y-1.5" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            <h3 class="text-sm font-extrabold">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

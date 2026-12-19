@@ -1,0 +1,292 @@
+---
+import { DW_TOONS } from '../data/dw-data';
+
+const playableToons = DW_TOONS.filter((t) => t.slug !== 'dandy');
+const toonsJson = JSON.stringify(
+  playableToons.map((t) => ({
+    slug: t.slug,
+    name: t.name,
+    tier: t.tier,
+    role: t.role,
+    hearts: t.hearts,
+    totalPts: t.stats.totalPts,
+    moveSpeed: t.stats.moveSpeed,
+    extraction: t.stats.extraction,
+    stealth: t.stats.stealth,
+    color: t.color,
+    trinket: `${t.bestTrinkets[0].primary} + ${t.bestTrinkets[0].secondary}`,
+  }))
+);
+---
+
+<section id="squad-builder" data-track-sec="squad_builder" class="fig-block-navy p-5 sm:p-8 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#A259FF">
+        <span class="h-2 w-2 rounded-full" style="background:#A259FF"></span>
+        4-Toon Lobby Synergy & 1200x630 PNG Card
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+        4-Player Lobby Team Synergy Builder
+      </h2>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        id="dw-copy-squad"
+        class="rounded-full px-4 py-2 text-xs font-mono font-bold cursor-pointer transition"
+        style="background:rgba(255,255,255,0.12);color:#FFFFFF;border:1px solid rgba(255,255,255,0.2)"
+      >
+        Copy Squad Text
+      </button>
+      <button
+        type="button"
+        id="dw-download-card"
+        class="rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition"
+        style="background:#14AE5C;color:#FFFFFF"
+      >
+        Download 1200x630 PNG Card ↓
+      </button>
+    </div>
+  </div>
+
+  <!-- 4 Active Slots -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="dw-squad-slots">
+    {[0, 1, 2, 3].map((idx) => (
+      <div
+        data-slot={idx}
+        class="rounded-2xl p-4 border transition cursor-pointer"
+        style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16)"
+      >
+        <div class="flex items-center justify-between text-[11px] font-mono uppercase text-zinc-400">
+          <span>Slot {idx + 1}</span>
+          <span data-slot-tier class="rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style="background:#0D99FF">S+</span>
+        </div>
+        <div data-slot-name class="mt-2 text-lg font-extrabold text-white">Pebble</div>
+        <div data-slot-role class="text-xs text-zinc-300">Distractor · 16 pts</div>
+        <div data-slot-trinket class="mt-2 font-mono text-[10px] text-zinc-400 truncate">Dog Plush + Speedy Shoes</div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Picker Bar -->
+  <div class="space-y-2">
+    <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+      Click a slot above, then pick a Toon to assign:
+    </div>
+    <div class="flex flex-wrap gap-2" id="dw-toon-picker">
+      {playableToons.map((t) => (
+        <button
+          type="button"
+          data-pick-toon={t.slug}
+          class="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer transition hover:brightness-110"
+          style={`background:rgba(255,255,255,0.1);color:#FFFFFF;border:1px solid ${t.color}`}
+        >
+          {t.name} <span class="opacity-70 font-mono text-[10px]">({t.role})</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Synergy Score & Hidden 1200x630 Canvas -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl p-4 border" style="background:rgba(0,0,0,0.28);border-color:rgba(255,255,255,0.14)">
+    <div>
+      <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Lobby Synergy Grade</div>
+      <div id="dw-syn-grade" class="mt-1 text-3xl font-extrabold" style="color:#14AE5C">S+ (98/100)</div>
+    </div>
+    <div>
+      <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Role Coverage</div>
+      <div id="dw-syn-roles" class="mt-1 text-sm font-semibold text-white">1 Distractor · 2 Extractors · 1 Support</div>
+    </div>
+    <div>
+      <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Floor 20+ Readiness</div>
+      <div id="dw-syn-verdict" class="mt-1 text-xs leading-relaxed text-zinc-300">Optimal meta core with blackout vision, stamina refills, and zero aggro overlap.</div>
+    </div>
+  </div>
+
+  <canvas id="dw-squad-canvas" width="1200" height="630" class="hidden" aria-hidden="true"></canvas>
+</section>
+
+<script is:inline define:vars={{ toonsJson }}>
+  (function () {
+    var TOONS = JSON.parse(toonsJson);
+    var bySlug = {};
+    TOONS.forEach(function (t) { bySlug[t.slug] = t; });
+
+    var squad = ['pebble', 'vee', 'shelly', 'astro'];
+    var activeSlot = 0;
+
+    var slotEls = document.querySelectorAll('#dw-squad-slots [data-slot]');
+    var pickerBtns = document.querySelectorAll('#dw-toon-picker [data-pick-toon]');
+
+    function evaluateSquad() {
+      var members = squad.map(function (s) { return bySlug[s] || TOONS[0]; });
+      var distractors = members.filter(function (m) { return m.role === 'Distractor'; }).length;
+      var extractors = members.filter(function (m) { return m.role === 'Extractor' || m.role === 'Research'; }).length;
+      var supports = members.filter(function (m) { return m.role === 'Support'; }).length;
+      var totalPts = members.reduce(function (acc, m) { return acc + m.totalPts; }, 0);
+      var score = 50;
+      if (distractors >= 1) score += 18;
+      if (extractors >= 2) score += 16;
+      else if (extractors === 1) score += 8;
+      if (supports >= 1) score += 12;
+      if (totalPts >= 62) score += 4;
+      score = Math.min(99, score);
+
+      var grade = score >= 94 ? 'S+' : score >= 84 ? 'S' : score >= 72 ? 'A' : 'B';
+      var verdict =
+        distractors === 0
+          ? 'Missing a Distractor: add Pebble or Goob so Extractors can finish Floor 15+ machines safely.'
+          : supports === 0
+            ? 'High DPS, zero sustain: swap 1 slot to Astro (Stamina) or Sprout (Healing) for Floor 20+.'
+            : extractors === 0
+              ? 'Slow machine pace: add Vee, Shelly, or Glisten to cut floor clear times by 35%.'
+              : 'Balanced Floor 20+ meta core with clean aggro control, fast machines, and team sustain.';
+
+      return { members: members, distractors: distractors, extractors: extractors, supports: supports, totalPts: totalPts, score: score, grade: grade, verdict: verdict };
+    }
+
+    function renderSquad() {
+      var res = evaluateSquad();
+      slotEls.forEach(function (el, idx) {
+        var m = res.members[idx];
+        el.style.borderColor = idx === activeSlot ? '#0D99FF' : 'rgba(255,255,255,0.16)';
+        el.style.boxShadow = idx === activeSlot ? '0 0 0 2px rgba(13,153,255,0.35)' : 'none';
+        el.querySelector('[data-slot-name]').textContent = m.name;
+        el.querySelector('[data-slot-role]').textContent = m.role + ' · ' + m.totalPts + ' pts';
+        el.querySelector('[data-slot-trinket]').textContent = m.trinket;
+        var tierEl = el.querySelector('[data-slot-tier]');
+        tierEl.textContent = m.tier;
+        tierEl.style.background = m.color;
+      });
+      document.getElementById('dw-syn-grade').textContent = res.grade + ' (' + res.score + '/100)';
+      document.getElementById('dw-syn-roles').textContent =
+        res.distractors + ' Distractor · ' + res.extractors + ' Extractor · ' + res.supports + ' Support';
+      document.getElementById('dw-syn-verdict').textContent = res.verdict;
+    }
+
+    slotEls.forEach(function (el, idx) {
+      el.addEventListener('click', function () {
+        activeSlot = idx;
+        renderSquad();
+      });
+    });
+
+    pickerBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var slug = btn.getAttribute('data-pick-toon');
+        if (slug && bySlug[slug]) {
+          squad[activeSlot] = slug;
+          activeSlot = (activeSlot + 1) % 4;
+          renderSquad();
+        }
+      });
+    });
+
+    var copyBtn = document.getElementById('dw-copy-squad');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var res = evaluateSquad();
+        var txt =
+          'Dandy\'s World 4-Toon Squad (' +
+          res.grade +
+          ' ' +
+          res.score +
+          '/100): ' +
+          res.members.map(function (m) { return m.name + ' [' + m.role + ': ' + m.trinket + ']'; }).join(' | ') +
+          ' — dandysworldcodes.com/tier-list/';
+        if (window.safeCopyText) window.safeCopyText(txt, copyBtn);
+      });
+    }
+
+    var dlBtn = document.getElementById('dw-download-card');
+    if (dlBtn) {
+      dlBtn.addEventListener('click', function () {
+        var canvas = document.getElementById('dw-squad-canvas');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var res = evaluateSquad();
+
+        // Dark Figma dot-grid background
+        ctx.fillStyle = '#0D0D0F';
+        ctx.fillRect(0, 0, 1200, 630);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        for (var x = 20; x < 1200; x += 24) {
+          for (var y = 20; y < 630; y += 24) {
+            ctx.fillRect(x, y, 2, 2);
+          }
+        }
+
+        // Top toolbar strip
+        ctx.fillStyle = '#1E1E1E';
+        ctx.fillRect(0, 0, 1200, 68);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText("Dandy's World 4-Toon Lobby Squad Card (2026)", 44, 43);
+        ctx.fillStyle = '#14AE5C';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText('SYNERGY ' + res.grade + ' (' + res.score + '/100)', 870, 43);
+
+        // 4 Toon cards
+        res.members.forEach(function (m, i) {
+          var cx = 44 + i * 284;
+          var cy = 112;
+          ctx.fillStyle = '#18181C';
+          ctx.strokeStyle = m.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(cx, cy, 260, 360, 20);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = m.color;
+          ctx.beginPath();
+          ctx.roundRect(cx + 20, cy + 20, 66, 30, 15);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 15px monospace';
+          ctx.fillText('TIER ' + m.tier, cx + 28, cy + 40);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 34px Inter, sans-serif';
+          ctx.fillText(m.name, cx + 20, cy + 104);
+
+          ctx.fillStyle = '#A1A1AA';
+          ctx.font = '600 18px Inter, sans-serif';
+          ctx.fillText(m.role + ' · ' + m.hearts + ' Hearts', cx + 20, cy + 138);
+
+          ctx.fillStyle = '#E4E4E7';
+          ctx.font = '15px monospace';
+          ctx.fillText('Speed: ' + m.moveSpeed + '★  Ext: ' + m.extraction + '★', cx + 20, cy + 188);
+          ctx.fillText('Stealth: ' + m.stealth + '★  Pts: ' + m.totalPts, cx + 20, cy + 216);
+
+          ctx.fillStyle = '#A1A1AA';
+          ctx.font = '13px monospace';
+          ctx.fillText('BEST TRINKETS:', cx + 20, cy + 275);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '600 15px Inter, sans-serif';
+          ctx.fillText(m.trinket.slice(0, 26), cx + 20, cy + 302);
+        });
+
+        // Footer bar
+        ctx.fillStyle = '#18181C';
+        ctx.fillRect(44, 504, 1112, 86);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '600 20px Inter, sans-serif';
+        ctx.fillText(res.verdict.slice(0, 88), 68, 542);
+        ctx.fillStyle = '#0D99FF';
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText('dandysworldcodes.com  ·  Active Code: ICHOR (50 Free Ichor)', 68, 572);
+
+        try {
+          var a = document.createElement('a');
+          a.download = 'dandys-world-squad-' + res.grade.toLowerCase() + '.png';
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+        } catch (e) {}
+      });
+    }
+
+    renderSquad();
+  })();
+</script>

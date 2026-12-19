@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { DW_CODES, ROBLOX_GAME_URL } from '../../data/dw-data';
+
+const activeCodes = DW_CODES.filter((c) => c.status === 'active');
+const expiredCodes = DW_CODES.filter((c) => c.status === 'expired');
+
+const faqs = [
+  {
+    q: "How many active Dandy's World codes work right now in 2026?",
+    a: `There are ${activeCodes.length} tracked active/seasonal codes led by ICHOR (50 permanent Ichor), plus seasonal rotations FESTIVEGIFT (150 Ornaments/Ichor) and SPOOKYTIME (100 Ichor).`,
+  },
+  {
+    q: 'Why did HUNDREDMILLION or FIFTYMILLION stop working?',
+    a: 'Milestone codes issued by BlushCrunch Studio expire 14 to 30 days after launch. We keep all 7 expired milestone codes clearly archived below so you never waste lobby time re-testing them.',
+  },
+  {
+    q: 'Can you redeem Dandy\'s World codes on mobile iOS or Android?',
+    a: 'Yes. Tap the USE CODE icon on the left side of the lobby screen on Roblox mobile, paste the code in uppercase, and delete any trailing space added by autocorrect.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: "Dandy's World Active & Expired Codes (2026)",
+    url: `${SITE.url}/codes/`,
+    numberOfItems: DW_CODES.length,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Codes Vault', item: `${SITE.url}/codes/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="All Dandy's World Codes (2026) — Active & Expired"
+  description="Full 2026 Dandy's World Roblox codes archive with 1-click copy for active Ichor codes, expired milestone history, and exact redemption steps."
+  jsonLd={jsonLd}
+  fileName="Codes_Archive_2026.fig"
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+    <header class="space-y-4">
+      <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase" style="background:var(--surface);border:1px solid var(--border);color:var(--fig-green)">
+        Verified April 2026 · {activeCodes.length} Active · {expiredCodes.length} Expired
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Dandy's World Codes Vault (2026)
+      </h1>
+      <p class="text-base max-w-3xl leading-relaxed" style="color:var(--muted)">
+        Every verified active and expired <strong style="color:var(--ink)">Dandy's World (Roblox)</strong> code tested inside the official <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--fig-blue)">roblox.com</a> Gardenview lobby. Filter by status, copy in 1 click without trailing spaces, or jump straight to the <a href="/calculator/" class="underline font-semibold" style="color:var(--fig-blue)">Ichor Grind Calculator</a>.
+      </p>
+      <div class="flex flex-wrap items-center gap-2" id="codes-filter-bar">
+        <button type="button" data-code-filter="all" class="fig-pill-primary px-4 py-2 text-xs cursor-pointer">All Codes ({DW_CODES.length})</button>
+        <button type="button" data-code-filter="active" class="fig-pill-secondary px-4 py-2 text-xs cursor-pointer">Active Only ({activeCodes.length})</button>
+        <button type="button" data-code-filter="expired" class="fig-pill-secondary px-4 py-2 text-xs cursor-pointer">Expired Archive ({expiredCodes.length})</button>
+        <button type="button" data-copy-text={activeCodes.map((c) => c.code).join('\n')} class="fig-pill-secondary px-4 py-2 text-xs font-mono cursor-pointer">Copy All Active</button>
+      </div>
+    </header>
+
+    <!-- Full Filterable Codes Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-extrabold" style="color:var(--ink)">Complete Active &amp; Expired Codes Table</h2>
+      <div class="dw-table-wrap">
+        <table class="dw-table" id="dw-codes-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Status</th>
+              <th>Reward</th>
+              <th>Category</th>
+              <th>Verified</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DW_CODES.map((c) => (
+              <tr data-code-status={c.status}>
+                <td>
+                  <code class="font-mono text-sm font-extrabold" style="color:var(--ink)">{c.code}</code>
+                  <div class="text-xs mt-0.5 max-w-xs" style="color:var(--muted)">{c.notes}</div>
+                </td>
+                <td>
+                  <span
+                    class="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white"
+                    style={`background:${c.status === 'active' ? '#14AE5C' : '#FF7262'}`}
+                  >
+                    {c.status}
+                  </span>
+                </td>
+                <td class="font-semibold">{c.reward}</td>
+                <td class="font-mono text-xs">{c.category}</td>
+                <td class="font-mono text-xs" style="color:var(--muted)">{c.verifiedDate}</td>
+                <td>
+                  <button
+                    type="button"
+                    data-copy-text={c.code}
+                    class="fig-pill-secondary px-3 py-1.5 text-xs font-mono cursor-pointer"
+                  >
+                    Copy
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Redemption Steps & Takeaways -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="fig-block-lime p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">How to Redeem Codes in 30 Seconds</h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+          <li>Open <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline font-bold">Dandy's World on roblox.com</a> and spawn into the main Gardenview lobby.</li>
+          <li>Click the blue <strong class="font-mono">USE CODE</strong> icon on the left side of the screen (unavailable inside elevators).</li>
+          <li>Paste <code class="font-mono font-bold">ICHOR</code> in exact uppercase (0 trailing spaces) and hit <strong class="font-mono">USE</strong> for +50 Ichor.</li>
+          <li>Rejoin a fresh server if a seasonal code says invalid during the first 15 mins of a patch rollout.</li>
+        </ul>
+      </div>
+
+      <div class="fig-block-coral p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">When to Skip Waiting for Codes</h2>
+        <p class="text-sm leading-relaxed">
+          Even when 2 seasonal codes stack for 200 to 300 Ichor, that only covers 6% of Vee (4,500 Ichor) or 8% of Pebble (3,750 Ichor). Skip wasting 20 mins hunting fake YouTube "10,000 Ichor code" thumbnails—instead run a 30-min Floor 15 extractor run for 420+ Ichor and plan your unlock in the <a href="/#ichor-calc" class="underline font-bold">Ichor Grind Calculator</a> or <a href="/guides/fastest-ichor-farming/" class="underline font-bold">Fastest Ichor Farming Guide</a>.
+        </p>
+        <div class="pt-2 flex flex-wrap gap-2">
+          <a href="/#ichor-calc" class="fig-pill-primary px-4 py-2 text-xs">Calculate Your Toon Grind →</a>
+          <a href="/tier-list/" class="fig-pill-secondary px-4 py-2 text-xs">View Toon Tier List</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="fig-block-cream p-6 space-y-4">
+      <h2 class="text-2xl font-extrabold">Codes Vault FAQ</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {faqs.map((f) => (
+          <div class="rounded-2xl border p-4 space-y-1.5" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            <h3 class="text-sm font-extrabold">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var bar = document.getElementById('codes-filter-bar');
+      var rows = document.querySelectorAll('#dw-codes-table tbody tr[data-code-status]');
+      if (!bar || !rows.length) return;
+      bar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-code-filter]');
+        if (!btn) return;
+        var f = btn.getAttribute('data-code-filter');
+        bar.querySelectorAll('[data-code-filter]').forEach(function (b) {
+          b.className = b === btn ? 'fig-pill-primary px-4 py-2 text-xs cursor-pointer' : 'fig-pill-secondary px-4 py-2 text-xs cursor-pointer';
+        });
+        rows.forEach(function (r) {
+          var st = r.getAttribute('data-code-status');
+          r.style.display = f === 'all' || st === f ? '' : 'none';
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

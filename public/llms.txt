@@ -1,0 +1,24 @@
+# Dandy's World Codes
+
+> Verified 2026 Dandy's World (Roblox) Ichor Codes Vault, Interactive Toon Tier Board, Ichor & Twisted Research Grind Calculator, and 4-Player Lobby Synergy Builder.
+
+## Key Pages
+- [Home & Studio Workspace](https://dandysworldcodes.com/): Active Ichor codes copy bar, interactive Toon tier board, Ichor grind calculator, and 1200x630 PNG Squad Card builder
+- [Active & Expired Codes Archive](https://dandysworldcodes.com/codes/): Filterable 2026 Dandy's World Ichor & holiday codes archive with redemption steps
+- [Interactive Toon Tier List](https://dandysworldcodes.com/tier-list/): S+ to B Toon rankings and 4-player lobby synergy builder
+- [Ichor & Research Calculator](https://dandysworldcodes.com/calculator/): Exact runs, hours, and Rodger 2x Twisted Research estimator
+- [Strategy Guides Hub](https://dandysworldcodes.com/guides/): Redemption, fastest Ichor farming, Twisted Research, best Trinket combos, and Floor 20+ survival guides
+- [About](https://dandysworldcodes.com/about/): Editorial methodology and Roblox data verification standards
+- [Privacy](https://dandysworldcodes.com/privacy/): Privacy and cookie policy
+- [Disclosure & Refund Policy](https://dandysworldcodes.com/refund/): Affiliate disclosure and terms
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://dandysworldcodes.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP resources
+- [MCP Server Card](https://dandysworldcodes.com/mcp/server-card): Tool schemas (`get_dandys_world_codes`, `calculate_ichor_grind`)
+- [Read-Only MCP Endpoint](https://dandysworldcodes.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`tools/list`, `tools/call`)
+
+## Official Game Reference
+- [Dandy's World on Roblox](https://www.roblox.com/games/16116270224/Dandys-World-ALPHA)
+
+## Contact
+- Email: help@dandysworldcodes.com

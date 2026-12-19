@@ -1,0 +1,276 @@
+---
+import { DW_TOONS } from '../data/dw-data';
+
+interface Props {
+  defaultToon?: string;
+}
+
+const { defaultToon = 'vee' } = Astro.props;
+const selectableToons = DW_TOONS.filter((t) => t.ichorCost > 0);
+const toonsJson = JSON.stringify(
+  selectableToons.map((t) => ({
+    slug: t.slug,
+    name: t.name,
+    ichorCost: t.ichorCost,
+    researchReq: t.researchReq,
+    researchPct: t.researchPct,
+    masteryReq: t.masteryReq,
+    role: t.role,
+    tier: t.tier,
+    color: t.color,
+  }))
+);
+---
+
+<section id="ichor-calc" data-track-sec="ichor_calculator" class="fig-frame p-5 sm:p-8 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color:var(--border)">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider font-bold" style="color:var(--fig-blue)">
+        <span class="h-2 w-2 rounded-full" style="background:var(--fig-blue)"></span>
+        Interactive Studio Frame · Ichor & Research Estimator
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Ichor & Twisted Research Grind Calculator
+      </h2>
+    </div>
+    <button
+      type="button"
+      id="dw-copy-calc-plan"
+      class="fig-pill-secondary px-4 py-2 text-xs font-mono cursor-pointer"
+    >
+      Copy Grind Plan
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Controls -->
+    <div class="lg:col-span-7 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="block space-y-1.5">
+          <span class="font-mono text-[11px] uppercase tracking-wider font-semibold" style="color:var(--muted)">Target Toon</span>
+          <select
+            id="calc-toon"
+            name="target_toon"
+            class="w-full rounded-xl border px-3.5 py-2.5 text-sm font-semibold"
+            style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+          >
+            {selectableToons.map((t) => (
+              <option value={t.slug} selected={t.slug === defaultToon}>
+                {t.name} ({t.tier} · {t.ichorCost.toLocaleString()} Ichor)
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label class="block space-y-1.5">
+          <span class="font-mono text-[11px] uppercase tracking-wider font-semibold" style="color:var(--muted)">Your Current Ichor</span>
+          <input
+            id="calc-current-ichor"
+            name="current_ichor"
+            type="number"
+            min="0"
+            max="20000"
+            step="50"
+            value="500"
+            class="w-full rounded-xl border px-3.5 py-2.5 text-sm font-mono font-bold"
+            style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+          />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="block space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider">
+            <span style="color:var(--muted)">Ichor Per Run</span>
+            <span id="calc-ipr-val" class="font-bold" style="color:var(--fig-green)">420 Ichor</span>
+          </div>
+          <input
+            id="calc-ichor-per-run"
+            name="ichor_per_run"
+            type="range"
+            min="100"
+            max="900"
+            step="20"
+            value="420"
+            class="w-full accent-[#14AE5C]"
+          />
+        </label>
+
+        <label class="block space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider">
+            <span style="color:var(--muted)">Avg Run Length</span>
+            <span id="calc-mins-val" class="font-bold" style="color:var(--fig-blue)">30 mins</span>
+          </div>
+          <input
+            id="calc-mins-per-run"
+            name="mins_per_run"
+            type="range"
+            min="15"
+            max="60"
+            step="5"
+            value="30"
+            class="w-full accent-[#0D99FF]"
+          />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center rounded-2xl border p-4" style="background:var(--surface-alt);border-color:var(--border)">
+        <label class="block space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider">
+            <span style="color:var(--muted)">Current Research %</span>
+            <span id="calc-res-val" class="font-bold" style="color:var(--fig-purple)">25%</span>
+          </div>
+          <input
+            id="calc-research-pct"
+            name="current_research_pct"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value="25"
+            class="w-full accent-[#A259FF]"
+          />
+        </label>
+
+        <label class="flex items-center gap-3 cursor-pointer select-none pt-1">
+          <input
+            id="calc-rodger"
+            name="use_rodger_2x"
+            type="checkbox"
+            checked
+            class="h-5 w-5 rounded accent-[#A259FF]"
+          />
+          <div>
+            <div class="text-sm font-bold" style="color:var(--ink)">Farming with Rodger (2x)</div>
+            <div class="text-xs" style="color:var(--muted)">+14% per floor encounter vs +7%</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Live Readout -->
+    <div class="lg:col-span-5 rounded-2xl border p-5 flex flex-col justify-between gap-4" style="background:var(--surface-alt);border-color:var(--border)">
+      <div class="flex items-center justify-between gap-2">
+        <span id="calc-out-name" class="text-lg font-extrabold" style="color:var(--ink)">Vee (S+ Extractor)</span>
+        <span id="calc-out-req" class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold text-white" style="background:#A259FF">100% Research</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-xl border p-3" style="background:var(--surface);border-color:var(--border)">
+          <div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--muted)">Ichor Needed</div>
+          <div id="calc-out-ichor" class="mt-1 text-2xl font-extrabold font-mono" style="color:var(--fig-blue)">4,000</div>
+        </div>
+        <div class="rounded-xl border p-3" style="background:var(--surface);border-color:var(--border)">
+          <div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--muted)">Runs / Time</div>
+          <div id="calc-out-time" class="mt-1 text-2xl font-extrabold font-mono" style="color:var(--fig-green)">10 runs · 5.0h</div>
+        </div>
+        <div class="rounded-xl border p-3" style="background:var(--surface);border-color:var(--border)">
+          <div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--muted)">Research Encounters</div>
+          <div id="calc-out-enc" class="mt-1 text-xl font-extrabold font-mono" style="color:var(--fig-purple)">6 floors</div>
+        </div>
+        <div class="rounded-xl border p-3" style="background:var(--surface);border-color:var(--border)">
+          <div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--muted)">Mastery Gate</div>
+          <div id="calc-out-mastery" class="mt-1 text-xs font-bold leading-snug" style="color:var(--ink)">100% Brightney Mastery</div>
+        </div>
+      </div>
+
+      <p id="calc-out-tip" class="text-xs leading-relaxed" style="color:var(--muted)">
+        Tip: Redeeming active code ICHOR (+50 Ichor) + running Floor 15+ squads cuts Vee unlock time to 5.0 hours.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ toonsJson }}>
+  (function () {
+    var TOONS = JSON.parse(toonsJson);
+    var sel = document.getElementById('calc-toon');
+    var curEl = document.getElementById('calc-current-ichor');
+    var iprEl = document.getElementById('calc-ichor-per-run');
+    var minsEl = document.getElementById('calc-mins-per-run');
+    var resEl = document.getElementById('calc-research-pct');
+    var rodgerEl = document.getElementById('calc-rodger');
+    if (!sel || !curEl) return;
+
+    // Preselect from ?toon= query param if present
+    try {
+      var qToon = new URLSearchParams(location.search).get('toon');
+      if (qToon && TOONS.some(function (t) { return t.slug === qToon; })) {
+        sel.value = qToon;
+      }
+    } catch (e) {}
+
+    var lastPlanText = '';
+
+    function renderCalc() {
+      var slug = sel.value;
+      var toon = TOONS.find(function (t) { return t.slug === slug; }) || TOONS[0];
+      var cur = Math.max(0, Number(curEl.value || 0));
+      var ipr = Math.max(100, Number(iprEl.value || 420));
+      var mins = Math.max(15, Number(minsEl.value || 30));
+      var resPct = Math.max(0, Math.min(100, Number(resEl.value || 0)));
+      var hasRodger = Boolean(rodgerEl && rodgerEl.checked);
+
+      var remIchor = Math.max(0, toon.ichorCost - cur);
+      var runs = remIchor === 0 ? 0 : Math.ceil(remIchor / ipr);
+      var hrs = ((runs * mins) / 60).toFixed(1);
+
+      var targetRes = toon.researchPct || 0;
+      var remRes = Math.max(0, targetRes - resPct);
+      var perEnc = hasRodger ? 14 : 7;
+      var encs = remRes === 0 ? 0 : Math.ceil(remRes / perEnc);
+
+      document.getElementById('calc-ipr-val').textContent = ipr + ' Ichor';
+      document.getElementById('calc-mins-val').textContent = mins + ' mins';
+      document.getElementById('calc-res-val').textContent = resPct + '%';
+
+      document.getElementById('calc-out-name').textContent = toon.name + ' (' + toon.tier + ' ' + toon.role + ')';
+      var reqBadge = document.getElementById('calc-out-req');
+      reqBadge.textContent = targetRes > 0 ? targetRes + '% Research' : '0% Research';
+      reqBadge.style.background = toon.color || '#0D99FF';
+
+      document.getElementById('calc-out-ichor').textContent = remIchor.toLocaleString();
+      document.getElementById('calc-out-time').textContent = runs + ' runs · ' + hrs + 'h';
+      document.getElementById('calc-out-enc').textContent = targetRes === 0 ? 'None' : encs + ' floors';
+      document.getElementById('calc-out-mastery').textContent = toon.masteryReq || 'None';
+      document.getElementById('calc-out-tip').textContent =
+        remIchor === 0 && encs === 0
+          ? toon.name + ' is ready to unlock in Dandy\'s Lobby Shop right now!'
+          : 'Plan: ' + runs + ' runs (' + hrs + ' hours at ' + ipr + ' Ichor/run) + ' + encs + ' Main Twisted floors ' + (hasRodger ? 'using Rodger (2x).' : '(switch to Rodger to cut encounters in half).');
+
+      lastPlanText =
+        'Dandy\'s World Unlock Plan — ' +
+        toon.name +
+        ': ' +
+        remIchor +
+        ' Ichor left (' +
+        runs +
+        ' runs / ' +
+        hrs +
+        'h) | Research left: ' +
+        remRes +
+        '% (' +
+        encs +
+        ' floors ' +
+        (hasRodger ? 'w/ Rodger 2x' : 'standard') +
+        ') | Mastery: ' +
+        toon.masteryReq +
+        ' — https://dandysworldcodes.com/calculator/?toon=' +
+        toon.slug;
+    }
+
+    [sel, curEl, iprEl, minsEl, resEl, rodgerEl].forEach(function (el) {
+      if (el) el.addEventListener('input', renderCalc);
+      if (el) el.addEventListener('change', renderCalc);
+    });
+
+    var copyBtn = document.getElementById('dw-copy-calc-plan');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        if (window.safeCopyText) window.safeCopyText(lastPlanText, copyBtn);
+      });
+    }
+
+    renderCalc();
+  })();
+</script>

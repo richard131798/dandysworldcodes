@@ -1,0 +1,277 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { DW_TOONS, ROBLOX_GAME_URL, type DwToon } from '../../data/dw-data';
+
+export function getStaticPaths() {
+  return DW_TOONS.map((toon) => ({
+    params: { slug: toon.slug },
+    props: { toon },
+  }));
+}
+
+interface Props {
+  toon: DwToon;
+}
+
+const { toon } = Astro.props;
+const others = DW_TOONS.filter((t) => t.slug !== toon.slug).slice(0, 4);
+const estHours = toon.ichorCost > 0 ? (toon.ichorCost / 900).toFixed(1) : '0.0';
+const estRuns = toon.ichorCost > 0 ? Math.ceil(toon.ichorCost / 420) : 0;
+const rodgerFloors = toon.researchPct > 0 ? Math.ceil(toon.researchPct / 14) : 0;
+const normalFloors = toon.researchPct > 0 ? Math.ceil(toon.researchPct / 7) : 0;
+
+const copyBuildText = `${toon.name} (Tier ${toon.tier} ${toon.role}) | ${toon.hearts} Hearts · ${toon.stats.totalPts} pts | Best Trinkets: ${toon.bestTrinkets[0].primary} + ${toon.bestTrinkets[0].secondary} | Cost: ${toon.ichorCost > 0 ? toon.ichorCost + ' Ichor' : toon.rarity} | ${SITE.url}/toons/${toon.slug}/`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${toon.name} Dandy's World Guide: Stats, Trinkets & Unlock (2026)`,
+    description: `${toon.name} (${toon.tier} ${toon.role}) stats, ${toon.ichorCost} Ichor unlock path, best Trinkets, and Floor 20+ counterplay.`,
+    dateModified: '2026-04-18',
+    author: { '@type': 'Organization', name: SITE.name },
+    publisher: { '@type': 'Organization', name: SITE.name },
+    mainEntityOfPage: `${SITE.url}/toons/${toon.slug}/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Tier List', item: `${SITE.url}/tier-list/` },
+      { '@type': 'ListItem', position: 3, name: toon.name, item: `${SITE.url}/toons/${toon.slug}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: toon.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
+---
+
+<BaseLayout
+  title={`${toon.name} Guide: Stats & Trinkets (2026)`}
+  description={`${toon.name} (${toon.tier} ${toon.role}) in Dandy's World (2026): ${toon.stats.totalPts} star pts, ${toon.ichorCost.toLocaleString()} Ichor unlock cost, best Trinkets, and Floor 20+ tips.`}
+  jsonLd={jsonLd}
+  fileName={`Toon_${toon.name}_2026.fig`}
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+    <!-- Breadcrumb & Header -->
+    <header class="space-y-4">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-mono text-xs" style="color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a>
+        <span>/</span>
+        <a href="/tier-list/" class="hover:underline">Tier List</a>
+        <span>/</span>
+        <span style="color:var(--ink)">{toon.name}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full px-3 py-1 font-mono text-xs font-bold text-white" style={`background:${toon.color}`}>
+          Tier {toon.tier}
+        </span>
+        <span class="rounded-full px-3 py-1 font-mono text-xs font-bold" style="background:var(--surface);border:1px solid var(--border);color:var(--ink)">
+          {toon.rarity} · {toon.role}
+        </span>
+        <span class="rounded-full px-3 py-1 font-mono text-xs font-bold" style="background:var(--surface);border:1px solid var(--border);color:var(--muted)">
+          {toon.hearts} Hearts · {toon.stats.totalPts} pts
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color:var(--ink)">
+        {toon.name} Build, Stats &amp; Unlock Guide (2026)
+      </h1>
+      <p class="text-base leading-relaxed max-w-3xl" style="color:var(--muted)">
+        {toon.summary} Verify live patch updates inside the official <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--fig-blue)">Dandy's World experience on roblox.com</a>.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <a href={`/#ichor-calc?toon=${toon.slug}`} class="fig-pill-primary px-5 py-2.5 text-xs">
+          Plan {toon.name} Grind in Calculator →
+        </a>
+        <a href={`/calculator/?toon=${toon.slug}`} class="fig-pill-secondary px-4 py-2.5 text-xs">
+          Open Full Calculator
+        </a>
+        <button
+          type="button"
+          data-copy-text={copyBuildText}
+          class="fig-pill-secondary px-4 py-2.5 text-xs font-mono cursor-pointer"
+        >
+          Copy {toon.name} Build
+        </button>
+      </div>
+    </header>
+
+    <!-- Stat Breakdown Table -->
+    <section class="fig-frame p-5 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-2xl font-extrabold" style="color:var(--ink)">{toon.name} Star Stat Breakdown ({toon.stats.totalPts} Total Pts)</h2>
+        <span class="font-mono text-xs" style="color:var(--muted)">Ability: {toon.abilityName}</span>
+      </div>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        <strong style="color:var(--ink)">{toon.abilityName}:</strong> {toon.abilityDesc}
+      </p>
+      <div class="dw-table-wrap">
+        <table class="dw-table">
+          <thead>
+            <tr>
+              <th>Attribute</th>
+              <th>Rating</th>
+              <th>Points</th>
+              <th>2026 Meta Benchmark</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="font-bold">Skill Check</td>
+              <td class="font-mono" style={`color:${toon.color}`}>{stars(toon.stats.skillCheck)}</td>
+              <td class="font-mono">{toon.stats.skillCheck} pts</td>
+              <td class="text-xs" style="color:var(--muted)">{toon.stats.skillCheck >= 4 ? 'Top 20% gold bar & +33% Mag Glass synergy' : 'Standard zone; avoid shrinking on 120ms+ ping'}</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Movement Speed</td>
+              <td class="font-mono" style={`color:${toon.color}`}>{stars(toon.stats.moveSpeed)}</td>
+              <td class="font-mono">{toon.stats.moveSpeed} pts</td>
+              <td class="text-xs" style="color:var(--muted)">{toon.stats.moveSpeed >= 4 ? 'Viable Floor 20+ kiting with +15% Walk Speed' : 'Needs Pink Bow (+7.5% Run) in public lobbies'}</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Stamina</td>
+              <td class="font-mono" style={`color:${toon.color}`}>{stars(toon.stats.stamina)}</td>
+              <td class="font-mono">{toon.stats.stamina} pts</td>
+              <td class="text-xs" style="color:var(--muted)">{toon.stats.stamina >= 4 ? '+25% to +50% longer sprint pool during Panic Mode' : 'Hold 50% Stamina reserve before final machine'}</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Stealth</td>
+              <td class="font-mono" style={`color:${toon.color}`}>{stars(toon.stats.stealth)}</td>
+              <td class="font-mono">{toon.stats.stealth} pts</td>
+              <td class="text-xs" style="color:var(--muted)">{toon.stats.stealth <= 2 ? 'High aggro magnet; stay away from Distractor loop' : 'Safe stealth priority around 1-star Extractors'}</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Extraction Speed</td>
+              <td class="font-mono" style={`color:${toon.color}`}>{stars(toon.stats.extraction)}</td>
+              <td class="font-mono">{toon.stats.extraction} pts</td>
+              <td class="text-xs" style="color:var(--muted)">{toon.stats.extraction >= 4 ? 'Clears machines 30% to 45% faster than average' : 'Rely on team role or Vee Remote for machine credit'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Best Trinket Pairings + Unlock Requirements -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-3">
+        <h2 class="text-xl font-extrabold" style="color:var(--ink)">Best {toon.name} Trinket Combos (2026)</h2>
+        <div class="dw-table-wrap">
+          <table class="dw-table">
+            <thead>
+              <tr>
+                <th>Trinket Pair</th>
+                <th>Stat Bonus</th>
+                <th>Best Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              {toon.bestTrinkets.map((pair) => (
+                <tr>
+                  <td class="font-bold text-xs">{pair.primary} + {pair.secondary}</td>
+                  <td class="font-mono text-xs" style="color:var(--fig-green)">{pair.bonus}</td>
+                  <td class="text-xs" style="color:var(--muted)">{pair.useCase}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-extrabold" style="color:var(--ink)">Ichor &amp; Twisted Research Unlock Table</h2>
+        <div class="dw-table-wrap">
+          <table class="dw-table">
+            <thead>
+              <tr>
+                <th>Requirement</th>
+                <th>Target Value</th>
+                <th>Estimated Grind</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">Ichor Cost</td>
+                <td class="font-mono">{toon.ichorCost > 0 ? `${toon.ichorCost.toLocaleString()} Ichor` : '0 Ichor / NPC'}</td>
+                <td class="font-mono text-xs">{estRuns > 0 ? `${estRuns} runs (~${estHours} hours)` : 'No Ichor farm'}</td>
+              </tr>
+              <tr>
+                <td class="font-bold">Twisted Research</td>
+                <td class="text-xs">{toon.researchReq}</td>
+                <td class="font-mono text-xs">{rodgerFloors > 0 ? `${rodgerFloors} floors (Rodger 2x) vs ${normalFloors} normal` : '0% Research'}</td>
+              </tr>
+              <tr>
+                <td class="font-bold">Mastery Gate</td>
+                <td class="text-xs">{toon.masteryReq}</td>
+                <td class="text-xs" style="color:var(--muted)">Complete in 45 to 90 mins</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Takeaways & When to Skip / Counterplay -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="fig-block-lime p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">{toon.name} Key Takeaways &amp; Synergy</h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+          <li><strong>Best Squad Partners:</strong> Pair {toon.name} with {toon.synergyPartners.join(', ')} for 85%+ Floor 20 survival rates.</li>
+          <li><strong>Active Codes Boost:</strong> Redeem <code class="font-mono font-bold">ICHOR</code> (+50 Ichor) from our <a href="/codes/" class="underline font-bold">2026 Codes Vault</a> before grinding.</li>
+          <li><strong>Research Efficiency:</strong> Running <a href="/toons/rodger/" class="underline font-bold">Rodger</a> cuts {toon.name}'s research grind by 50% (+14% per floor encounter).</li>
+          <li><strong>Total Stat Budget:</strong> {toon.stats.totalPts} total star pts across {toon.hearts} Hearts ({toon.rarity} tier profile).</li>
+        </ul>
+      </div>
+
+      <div class="fig-block-coral p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">When to Skip {toon.name} &amp; Counterplay</h2>
+        <p class="text-sm leading-relaxed">
+          <strong>When to Skip:</strong> {toon.whenToSkip}
+        </p>
+        <p class="text-sm leading-relaxed">
+          <strong>Floor 20+ Counterplay:</strong> {toon.counterplay}
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="fig-block-cream p-6 space-y-4">
+      <h2 class="text-2xl font-extrabold">{toon.name} FAQ (2026)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {toon.faqs.map((f) => (
+          <div class="rounded-2xl border p-4 space-y-1.5" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            <h3 class="text-sm font-extrabold">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Toons -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-extrabold" style="color:var(--ink)">Compare Other Dandy's World Toons</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {others.map((o) => (
+          <a href={`/toons/${o.slug}/`} class="ui-card p-4 space-y-1">
+            <div class="font-mono text-[11px] font-bold" style={`color:${o.color}`}>Tier {o.tier} · {o.role}</div>
+            <div class="font-extrabold text-sm" style="color:var(--ink)">{o.name}</div>
+            <div class="font-mono text-[11px]" style="color:var(--muted)">{o.ichorCost > 0 ? `${o.ichorCost.toLocaleString()} Ichor` : o.rarity}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

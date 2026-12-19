@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { DW_GUIDES, ROBLOX_GAME_URL } from '../../data/dw-data';
+
+const faqs = [
+  {
+    q: 'What is inside the Dandy\'s World Playbook?',
+    a: 'All 5 verified 2026 strategy guides covering active Ichor code redemption, 900+ Ichor/hr routes, Rodger 2x Twisted Research, Trinket combos, and Floor 20+ survival.',
+  },
+  {
+    q: 'Where can I calculate my exact Ichor unlock time?',
+    a: 'Open our interactive Ichor & Twisted Research Grind Calculator to enter your current Ichor, Research %, and average 30-min run payout.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: "Dandy's World 2026 Playbook",
+    url: `${SITE.url}/playbook/`,
+    numberOfItems: DW_GUIDES.length,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Playbook', item: `${SITE.url}/playbook/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Dandy's World Playbook (2026) | DW Codes"
+  description="Verified 2026 Dandy's World Roblox playbooks, Ichor farming checklists, Trinket build tables, and Floor 20+ team survival guides."
+  canonical={`${SITE.url}/playbook/`}
+  jsonLd={jsonLd}
+  fileName="Playbook_Index_2026.fig"
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8">
+    <header class="space-y-3">
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Dandy's World 2026 Playbook &amp; Checklists
+      </h1>
+      <p class="text-base leading-relaxed max-w-3xl" style="color:var(--muted)">
+        Actionable walkthroughs and reference tables for <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--fig-blue)">Dandy's World on roblox.com</a>. Jump directly into any guide below, check active Ichor codes on <a href="/codes/" class="underline font-semibold" style="color:var(--fig-blue)">/codes/</a>, or calculate your Main Toon grind hours in <a href="/calculator/" class="underline font-semibold" style="color:var(--fig-blue)">/calculator/</a>.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <a href="/guides/" class="fig-pill-primary px-4 py-2 text-xs">Browse Full Guides Hub →</a>
+        <a href="/#ichor-calc" class="fig-pill-secondary px-4 py-2 text-xs">Ichor Grind Calculator</a>
+        <button type="button" data-copy-text="ICHOR" class="fig-pill-secondary px-4 py-2 text-xs font-mono cursor-pointer">Copy Active Code: ICHOR</button>
+      </div>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-2xl font-extrabold" style="color:var(--ink)">2026 Playbook Index Table</h2>
+      <div class="dw-table-wrap">
+        <table class="dw-table">
+          <thead>
+            <tr>
+              <th>Guide</th>
+              <th>Category</th>
+              <th>Read Time</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DW_GUIDES.map((g) => (
+              <tr>
+                <td><a href={`/guides/${g.slug}/`} class="font-bold underline" style="color:var(--fig-blue)">{g.title}</a></td>
+                <td class="font-mono text-xs">{g.category}</td>
+                <td class="font-mono text-xs">{g.readMins} mins</td>
+                <td class="font-mono text-xs">{g.updated}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fig-block-lime p-6 space-y-3">
+      <h2 class="text-xl font-extrabold">Fast-Track Checklist (Day 1 to Floor 20+)</h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+        <li>Redeem <code class="font-mono font-bold">ICHOR</code> (+50 Ichor) in the lobby on Day 1 for an immediate 10% head start on Tisha.</li>
+        <li>Unlock Tisha (500 Ichor, 45 mins) and Rodger (1,000 Ichor, 2 hours) to double all Main Twisted Research from 7% to 14% per floor.</li>
+        <li>Target Floor 15+ squads (900 to 1,200 Ichor/hr) to unlock Vee (4,500 Ichor) or Shelly (4,250 Ichor) in 5 hours.</li>
+        <li>Equip Dog Plush + Speedy Shoes (+15% Walk Speed) on Pebble/Goob and Magnifying Glass + Participation Award on Vee/Shelly.</li>
+      </ul>
+    </section>
+
+    <section class="fig-block-coral p-6 space-y-2">
+      <h2 class="text-xl font-extrabold">When to Skip Farming Solo</h2>
+      <p class="text-sm leading-relaxed">
+        Solo runs pay 400 to 550 Ichor/hr—less than half of a coordinated 4-player lobby—and leave you with 0% Distractor coverage on Blackout floors. Use our <a href="/tier-list/" class="underline font-bold">4-Toon Synergy Builder</a> to lock in a balanced squad before queuing.
+      </p>
+    </section>
+
+    <section class="ui-card p-6 space-y-4">
+      <h2 class="text-2xl font-extrabold" style="color:var(--ink)">4-Phase Progression Benchmarks (Hours 1 to 20)</h2>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        Every Dandy's World account follows the same core progression bottleneck: early Ichor income scales linearly with machine completion speed (+10 Ichor per machine, +5 Ichor per floor cleared, +5 Ichor per active skill, and +2 Ichor per Research Capsule). Skipping Rodger (1,000 Ichor) is the #1 mistake new players make in 2026 because Main Twisteds only begin spawning on Floor 5+ at 4% to 20% odds—running Rodger doubles every encounter from +7% to +14%, cutting 100% Main Research from 15 encounters down to 8 encounters.
+      </p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">
+        Once you unlock your first S+ Extractor—either <a href="/toons/shelly/" class="underline font-semibold" style="color:var(--fig-blue)">Shelly (4,250 Ichor, 16 pts)</a> or <a href="/toons/vee/" class="underline font-semibold" style="color:var(--fig-blue)">Vee (4,500 Ichor, 16 pts)</a>—pair Magnifying Glass (+33% Skill Check value) with Participation Award (+25% Skill Check chance) to push Floor 15 to 25 lobbies in 35 to 45 mins. Export a 1200x630 px Squad Card from our <a href="/tier-list/" class="underline font-semibold" style="color:var(--fig-blue)">Tier List Studio</a> to coordinate roles before stepping into the elevator.
+      </p>
+    </section>
+
+    <section class="fig-block-cream p-6 space-y-4">
+      <h2 class="text-2xl font-extrabold">Playbook FAQ</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {faqs.map((f) => (
+          <div class="rounded-2xl border p-4 space-y-1.5" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            <h3 class="text-sm font-extrabold">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

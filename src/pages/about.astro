@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { ROBLOX_GAME_URL } from '../data/dw-data';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+<BaseLayout
+  title="About Dandy's World Codes Studio (2026)"
+  description="About Dandy's World Codes — independent 2026 Roblox Ichor codes tracker, Toon tier board, and Twisted Research grind calculator."
+  jsonLd={[aboutLd, breadcrumbLd]}
+  fileName="About_Studio.fig"
+>
+  <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-5 text-sm leading-relaxed" style="color:var(--muted)">
+    <h1 class="text-3xl font-extrabold" style="color:var(--ink)">About {SITE.name}</h1>
+    <p>
+      {SITE.name} is an independent browser-based reference studio built for <strong style="color:var(--ink)">Dandy's World (Roblox)</strong> players. Every active and expired Ichor code, Toon star rating, Trinket bonus, and Twisted Research percentage is verified directly inside the official <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--fig-blue)">roblox.com</a> experience.
+    </p>
+    <p>
+      All interactive tools—including the Ichor &amp; Twisted Research Grind Calculator and 4-Toon 1200x630 PNG Squad Card builder—run 100% locally in your browser with zero account login or Roblox credentials required.
+    </p>
+    <p>
+      We are not affiliated with, endorsed by, or sponsored by Roblox Corporation or BlushCrunch Studio. Questions or code submissions? Reach us at <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--fig-blue)">{SITE.email}</a>.
+    </p>
+  </section>
+</BaseLayout>

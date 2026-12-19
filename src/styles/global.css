@@ -1,0 +1,269 @@
+@import "tailwindcss";
+@source "../../node_modules/@mf/core/src/admin";
+@source "../../node_modules/@mf/core/src/legal";
+
+@layer base {
+  :root,
+  html[data-theme="dark"] {
+    --bg: #0D0D0F;
+    --toolbar: #1E1E1E;
+    --surface: #18181C;
+    --surface-alt: #222228;
+    --ink: #F8FAFC;
+    --muted: #A1A1AA;
+    --border: #2E2E36;
+    --dot-color: rgba(255, 255, 255, 0.09);
+
+    --fig-blue: #0D99FF;
+    --fig-purple: #A259FF;
+    --fig-green: #14AE5C;
+    --fig-coral: #FF7262;
+    --fig-magenta: #FF3D8B;
+
+    /* Color-block surfaces (dark-adapted studio panels) */
+    --block-lime-bg: #1A2414;
+    --block-lime-border: #365314;
+    --block-lime-ink: #ECFCCB;
+    --block-lilac-bg: #201733;
+    --block-lilac-border: #4C1D95;
+    --block-lilac-ink: #EDE9FE;
+    --block-cream-bg: #231F16;
+    --block-cream-border: #4A3E24;
+    --block-cream-ink: #FEF3C7;
+    --block-coral-bg: #291816;
+    --block-coral-border: #6B2A22;
+    --block-coral-ink: #FFE4E1;
+    --block-navy-bg: #14132A;
+    --block-navy-border: #2F2C5E;
+    --block-navy-ink: #FFFFFF;
+
+    --accent: #0D99FF;
+    --accent-ink: #FFFFFF;
+    --radius: 16px;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --bg-ivory: var(--bg);
+    --bg-paper: var(--surface);
+    --ink-primary: var(--ink);
+    --ink-muted: var(--muted);
+    --accent-sage: var(--fig-green);
+    --accent-gold: var(--fig-purple);
+    --border-warm: var(--border);
+  }
+
+  html[data-theme="light"] {
+    --bg: #FFFFFF;
+    --toolbar: #FFFFFF;
+    --surface: #F7F7F5;
+    --surface-alt: #EFEFED;
+    --ink: #000000;
+    --muted: #3F3F46;
+    --border: #E6E6E6;
+    --dot-color: rgba(0, 0, 0, 0.08);
+
+    --block-lime-bg: #DCEEB1;
+    --block-lime-border: #BDD688;
+    --block-lime-ink: #000000;
+    --block-lilac-bg: #C5B0F4;
+    --block-lilac-border: #A88CE8;
+    --block-lilac-ink: #000000;
+    --block-cream-bg: #F4ECD6;
+    --block-cream-border: #E3D6B3;
+    --block-cream-ink: #000000;
+    --block-coral-bg: #F3C9B6;
+    --block-coral-border: #E3AE96;
+    --block-coral-ink: #000000;
+    --block-navy-bg: #1F1D3D;
+    --block-navy-border: #332F66;
+    --block-navy-ink: #FFFFFF;
+
+    --accent: #000000;
+    --accent-ink: #FFFFFF;
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    font-feature-settings: "kern" 1;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+}
+
+.fig-dot-canvas {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+
+/* Figma selection bounding box with 4 corner handles */
+.fig-frame {
+  position: relative;
+  border: 1.5px solid var(--fig-blue);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.fig-frame::before,
+.fig-frame::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--fig-blue);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.fig-frame::before { top: -5px; left: -5px; }
+.fig-frame::after { bottom: -5px; right: -5px; }
+
+/* Figma oversized color-block story sections */
+.fig-block-lime {
+  background: var(--block-lime-bg);
+  border: 1px solid var(--block-lime-border);
+  color: var(--block-lime-ink);
+  border-radius: 24px;
+}
+.fig-block-lilac {
+  background: var(--block-lilac-bg);
+  border: 1px solid var(--block-lilac-border);
+  color: var(--block-lilac-ink);
+  border-radius: 24px;
+}
+.fig-block-cream {
+  background: var(--block-cream-bg);
+  border: 1px solid var(--block-cream-border);
+  color: var(--block-cream-ink);
+  border-radius: 24px;
+}
+.fig-block-coral {
+  background: var(--block-coral-bg);
+  border: 1px solid var(--block-coral-border);
+  color: var(--block-coral-ink);
+  border-radius: 24px;
+}
+.fig-block-navy {
+  background: var(--block-navy-bg);
+  border: 1px solid var(--block-navy-border);
+  color: var(--block-navy-ink);
+  border-radius: 24px;
+}
+
+/* Figma Pill CTAs */
+.fig-pill-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: var(--fig-blue);
+  color: #FFFFFF;
+  font-weight: 700;
+  transition: transform 180ms var(--ease-spring), filter 160ms ease;
+}
+html[data-theme="light"] .fig-pill-primary {
+  background: #000000;
+  color: #FFFFFF;
+}
+.fig-pill-primary:hover { filter: brightness(1.08); }
+.fig-pill-primary:active { transform: scale(0.97); }
+
+.fig-pill-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  font-weight: 600;
+  transition: transform 180ms var(--ease-spring), border-color 160ms ease;
+}
+.fig-pill-secondary:hover { border-color: var(--fig-blue); }
+.fig-pill-secondary:active { transform: scale(0.97); }
+
+.ui-card, .paper-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.ui-card:hover, .paper-card:hover {
+  border-color: var(--fig-blue);
+}
+.ui-btn-primary {
+  background: var(--fig-blue);
+  color: #FFFFFF;
+  border-radius: 9999px;
+}
+html[data-theme="light"] .ui-btn-primary {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+.hud-glass {
+  background: color-mix(in srgb, var(--toolbar) 90%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+}
+
+.spring-press {
+  transition: transform 200ms var(--ease-spring), filter 160ms ease;
+}
+.spring-press:active {
+  transform: scale(0.96);
+}
+
+/* Responsive tables */
+.dw-table-wrap {
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.dw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+.dw-table th {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.dw-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  vertical-align: middle;
+}
+.dw-table tr:last-child td {
+  border-bottom: none;
+}
+
+@media print {
+  header, footer, nav, .no-print, .fig-dock, button, select, input[type="search"] {
+    display: none !important;
+  }
+  html, body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}

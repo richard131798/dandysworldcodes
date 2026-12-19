@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SquadBuilderWidget from '../../components/SquadBuilderWidget.astro';
+import { SITE } from '../../config/site';
+import { DW_TOONS, ROBLOX_GAME_URL } from '../../data/dw-data';
+
+const faqs = [
+  {
+    q: 'Who is the #1 best Toon in Dandy\'s World in 2026?',
+    a: 'Pebble is #1 for Distraction (5-star Speed, 16 total pts), while Vee (5-star Extraction + wall-hack Mic Check) and Shelly (5-star Skill Check + +75% Inspiration buff) tie for #1 Extractor.',
+  },
+  {
+    q: 'Why do Main Toons only have 2 Hearts instead of 3?',
+    a: 'Every playable Main Toon (Pebble, Vee, Shelly, Astro, Sprout) trades 1 Heart for 16 total star pts (vs 15 pts on Normal Toons) plus two abilities (1 Active + 1 Passive).',
+  },
+  {
+    q: 'What is the best budget Toon under 1,000 Ichor?',
+    a: 'Tisha (500 Ichor, 4-star Speed + 4-star Skill Check) and Rodger (1,000 Ichor, 2x Twisted Research passive) deliver the highest progression value under 1,000 Ichor.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: "Dandy's World Toon Tier List (2026)",
+    url: `${SITE.url}/tier-list/`,
+    numberOfItems: DW_TOONS.length,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Tier List', item: `${SITE.url}/tier-list/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Dandy's World Tier List (2026) & Squad Builder"
+  description="2026 Dandy's World Toon tier list ranking all 12 iconic Toons (S+ to B) with star stats, Trinket pairings, and an interactive 4-player synergy builder."
+  jsonLd={jsonLd}
+  fileName="Toon_Tier_Board_2026.fig"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+    <header class="space-y-4">
+      <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase" style="background:var(--surface);border:1px solid var(--border);color:var(--fig-purple)">
+        2026 Floor 20+ Meta · 12 Iconic Toons · 15-25 Star Pts
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Dandy's World Toon Tier List &amp; Synergy Builder
+      </h1>
+      <p class="text-base max-w-3xl leading-relaxed" style="color:var(--muted)">
+        Ranked strictly on Floor 20+ endurance survival, hourly Ichor extraction rate, and 4-player lobby synergy inside <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--fig-blue)">Dandy's World on roblox.com</a>. Click any Toon to open its full star breakdown and Trinket guide, or plan your unlock hours in the <a href="/calculator/" class="underline font-semibold" style="color:var(--fig-blue)">Ichor Grind Calculator</a>.
+      </p>
+      <div class="flex flex-wrap gap-2" id="tier-filter-bar">
+        {['All', 'S+', 'S', 'A', 'B'].map((tier, idx) => (
+          <button
+            type="button"
+            data-tier-filter={tier}
+            class={idx === 0 ? 'fig-pill-primary px-4 py-1.5 text-xs cursor-pointer' : 'fig-pill-secondary px-4 py-1.5 text-xs cursor-pointer'}
+          >
+            {tier === 'All' ? 'All Tiers (12)' : `Tier ${tier}`}
+          </button>
+        ))}
+        <button
+          type="button"
+          data-copy-text="2026 Dandy's World Meta Tier List — S+: Pebble, Vee, Shelly, Astro | S: Sprout, Goob | A: Glisten, Rodger, Tisha | B: Boxten, Poppy — dandysworldcodes.com/tier-list/"
+          class="fig-pill-secondary px-4 py-1.5 text-xs font-mono cursor-pointer"
+        >
+          Copy Tier Summary
+        </button>
+      </div>
+    </header>
+
+    <!-- Full Stat Comparison Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-extrabold" style="color:var(--ink)">Complete 12-Toon Star Stat &amp; Unlock Matrix</h2>
+      <div class="dw-table-wrap">
+        <table class="dw-table" id="dw-tier-table">
+          <thead>
+            <tr>
+              <th>Toon</th>
+              <th>Tier</th>
+              <th>Role</th>
+              <th>Hearts</th>
+              <th>Speed / Ext / SC</th>
+              <th>Total Pts</th>
+              <th>Unlock Cost</th>
+              <th>Best Trinkets</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DW_TOONS.map((t) => (
+              <tr data-row-tier={t.tier}>
+                <td>
+                  <a href={`/toons/${t.slug}/`} class="font-extrabold underline" style="color:var(--fig-blue)">{t.name}</a>
+                  <div class="text-[11px] font-mono" style="color:var(--muted)">{t.rarity}</div>
+                </td>
+                <td>
+                  <span class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold text-white" style={`background:${t.color}`}>
+                    {t.tier}
+                  </span>
+                </td>
+                <td class="font-semibold">{t.role}</td>
+                <td class="font-mono">{t.hearts} ♥</td>
+                <td class="font-mono text-xs">{t.stats.moveSpeed}★ / {t.stats.extraction}★ / {t.stats.skillCheck}★</td>
+                <td class="font-mono font-bold">{t.stats.totalPts} pts</td>
+                <td class="font-mono text-xs">{t.ichorCost > 0 ? `${t.ichorCost.toLocaleString()} Ichor` : 'NPC / Free'}</td>
+                <td class="text-xs">{t.bestTrinkets[0].primary} + {t.bestTrinkets[0].secondary}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4-Toon Lobby Synergy Builder + 1200x630 PNG Card -->
+    <SquadBuilderWidget />
+
+    <!-- Takeaways & When to Skip -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="fig-block-lilac p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">How We Rank Toons (2026 Criteria)</h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+          <li><strong>Floor 20+ Scaling (40%):</strong> Can the Toon kite Twisted Pebble or clear 9+ machines cleanly during Blackout floors?</li>
+          <li><strong>Team Multiplier (30%):</strong> Does the Toon boost all 4 teammates (Shelly +75% Extraction, Astro 100% Stamina, Vee wall-hack vision)?</li>
+          <li><strong>Ichor Efficiency (20%):</strong> How fast does the Toon pay back its 500 to 5,000 Ichor cost per hour?</li>
+          <li><strong>Solo Forgiveness (10%):</strong> 3-Heart Normal Toons like Goob and Tisha outperform 2-Heart Mains in disorganized public lobbies.</li>
+        </ul>
+      </div>
+
+      <div class="fig-block-coral p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">When to Skip S+ Tier Picks</h2>
+        <p class="text-sm leading-relaxed">
+          Do not copy a 4-Main S+ lineup blindly into random public elevators. Running Vee (1-star Stealth, 2 Hearts) without a reliable Pebble or Goob Distractor drops your average survival below Floor 8. In solo or chaotic public queues, 3-Heart Toons like <a href="/toons/goob/" class="underline font-bold">Goob</a>, <a href="/toons/glisten/" class="underline font-bold">Glisten</a>, and <a href="/toons/tisha/" class="underline font-bold">Tisha</a> routinely outlast 2-Heart Mains by 15 to 20 mins.
+        </p>
+        <div class="pt-2 flex flex-wrap gap-2">
+          <a href="/#ichor-calc" class="fig-pill-primary px-4 py-2 text-xs">Estimate Main Unlock Hours →</a>
+          <a href="/guides/best-trinket-combos/" class="fig-pill-secondary px-4 py-2 text-xs">Best Trinket Combos</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="fig-block-cream p-6 space-y-4">
+      <h2 class="text-2xl font-extrabold">Tier List FAQ</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {faqs.map((f) => (
+          <div class="rounded-2xl border p-4 space-y-1.5" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            <h3 class="text-sm font-extrabold">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var bar = document.getElementById('tier-filter-bar');
+      var rows = document.querySelectorAll('#dw-tier-table tbody tr[data-row-tier]');
+      if (!bar || !rows.length) return;
+      bar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-tier-filter]');
+        if (!btn) return;
+        var f = btn.getAttribute('data-tier-filter');
+        bar.querySelectorAll('[data-tier-filter]').forEach(function (b) {
+          b.className = b === btn ? 'fig-pill-primary px-4 py-1.5 text-xs cursor-pointer' : 'fig-pill-secondary px-4 py-1.5 text-xs cursor-pointer';
+        });
+        rows.forEach(function (r) {
+          var t = r.getAttribute('data-row-tier');
+          r.style.display = f === 'All' || t === f ? '' : 'none';
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

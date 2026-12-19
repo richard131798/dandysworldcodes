@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IchorCalcWidget from '../components/IchorCalcWidget.astro';
+import SquadBuilderWidget from '../components/SquadBuilderWidget.astro';
+import AffiliateShowcase from '../components/AffiliateShowcase.astro';
+import { SITE } from '../config/site';
+import { DW_CODES, DW_GUIDES, DW_TOONS, ROBLOX_GAME_URL } from '../data/dw-data';
+
+const activeCodes = DW_CODES.filter((c) => c.status === 'active');
+const expiredCodes = DW_CODES.filter((c) => c.status === 'expired');
+
+const homeFaqs = [
+  {
+    q: "What are the active Dandy's World codes in 2026?",
+    a: 'ICHOR is the permanent active starter code worth 50 free Ichor. Seasonal codes FESTIVEGIFT (150 Ornaments/Ichor) and SPOOKYTIME (100 Ichor) rotate during holiday event patches.',
+  },
+  {
+    q: "How do I redeem a code in Dandy's World on Roblox?",
+    a: "Join Dandy's World on roblox.com, click the USE CODE ticket button on the left side of the lobby HUD, type ICHOR in uppercase with zero spaces, and click USE.",
+  },
+  {
+    q: 'Which Main Toon should I unlock first in 2026?',
+    a: 'Unlock Vee (4,500 Ichor) or Shelly (4,250 Ichor) first to boost your hourly Ichor extraction rate by 30% to 40%, after buying Tisha (500 Ichor) and Rodger (1,000 Ichor) for 2x Twisted Research.',
+  },
+  {
+    q: 'How many hours does it take to farm 4,500 Ichor?',
+    a: 'A coordinated 4-player Floor 15+ run averages 900 to 1,200 Ichor per hour, unlocking a 4,500 Ichor Main Toon in roughly 4 to 5 hours (about 8 to 10 runs of 30 mins each).',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: "Dandy's World Codes Studio",
+    url: `${SITE.url}/`,
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: SITE.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Dandy's World Codes (2026): Active Ichor & Tiers"
+  description="Verified 2026 Dandy's World Roblox codes for free Ichor, interactive Toon tier board, Twisted Research grind calculator, and 4-player squad builder."
+  jsonLd={jsonLd}
+  fileName="DandysWorld_Studio_2026.fig"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+    <!-- Hero + Answer-First Active Codes Copy Bar -->
+    <section data-track-sec="hero_codes_bar" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider" style="background:var(--surface);border:1px solid var(--border);color:var(--fig-green)">
+          <span class="h-2 w-2 rounded-full" style="background:#14AE5C"></span>
+          Verified April 2026 · {activeCodes.length} Active Codes · 12 Toons Ranked
+        </div>
+        <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="font-mono text-xs underline" style="color:var(--fig-blue)">
+          Official Game on roblox.com ↗
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.03]" style="color:var(--ink)">
+            Dandy's World Codes <span style="color:var(--fig-blue)">&amp; Toon Studio</span>
+          </h1>
+          <p class="text-base sm:text-lg leading-relaxed max-w-2xl" style="color:var(--muted)">
+            Copy verified 2026 <strong style="color:var(--ink)">Dandy's World (Roblox)</strong> Ichor codes in 1 click, compare all 12 iconic Toons (15 to 25 total star pts), estimate your exact Main Toon grind hours with Rodger 2x Research, and export a 1200x630 px Squad Card.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#ichor-calc" class="fig-pill-primary px-5 py-2.5 text-sm">Open Ichor Calculator ↓</a>
+            <a href="/codes/" class="fig-pill-secondary px-5 py-2.5 text-sm">Full Codes Archive ({DW_CODES.length})</a>
+            <a href="/tier-list/" class="fig-pill-secondary px-5 py-2.5 text-sm">Toon Tier List →</a>
+          </div>
+        </div>
+
+        <!-- Answer-First Active Codes Frame -->
+        <div class="lg:col-span-5 fig-frame p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:var(--fig-green)">
+              Answer-First · Active Codes (2026)
+            </span>
+            <button
+              type="button"
+              data-copy-text={activeCodes.map((c) => c.code).join('\n')}
+              class="rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer"
+              style="background:var(--surface-alt);color:var(--ink);border:1px solid var(--border)"
+            >
+              Copy All Active
+            </button>
+          </div>
+          <div class="space-y-2.5">
+            {activeCodes.map((c) => (
+              <div class="flex items-center justify-between gap-3 rounded-xl border p-3" style="background:var(--surface-alt);border-color:var(--border)">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <code class="font-mono text-sm font-extrabold tracking-wide" style="color:var(--ink)">{c.code}</code>
+                    <span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold text-white" style="background:#14AE5C">ACTIVE</span>
+                  </div>
+                  <div class="text-xs mt-0.5 truncate" style="color:var(--muted)">{c.reward} · {c.category}</div>
+                </div>
+                <button
+                  type="button"
+                  data-copy-text={c.code}
+                  class="fig-pill-primary px-3.5 py-1.5 text-xs shrink-0 cursor-pointer"
+                >
+                  Copy
+                </button>
+              </div>
+            ))}
+          </div>
+          <p class="text-[11px] leading-relaxed" style="color:var(--muted)">
+            Redeem in the Gardenview Lobby via <strong style="color:var(--ink)">USE CODE</strong> (left sidebar). {expiredCodes.length} older milestone codes (like <code class="font-mono">HUNDREDMILLION</code>) are expired and archived on <a href="/codes/" class="underline" style="color:var(--fig-blue)">/codes/</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Figma Lime Color-Block: Interactive Toon Tier Board -->
+    <section data-track-sec="toon_tier_board" class="fig-block-lime p-5 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1">
+          <div class="font-mono text-xs uppercase tracking-wider font-bold opacity-80">
+            Interactive Toon Board · 12 Iconic Characters
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            2026 Dandy's World Toon Tier Board
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="home-role-filters">
+          {['All', 'Distractor', 'Extractor', 'Support', 'Research'].map((r, i) => (
+            <button
+              type="button"
+              data-role-filter={r}
+              class="rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer transition"
+              style={i === 0 ? 'background:#000000;color:#FFFFFF' : 'background:rgba(0,0,0,0.12);color:inherit'}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="home-toon-grid">
+        {DW_TOONS.map((t) => (
+          <a
+            href={`/toons/${t.slug}/`}
+            data-toon-role={t.role}
+            class="group rounded-2xl p-4 border flex flex-col justify-between gap-3 transition hover:-translate-y-0.5"
+            style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+          >
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold text-white" style={`background:${t.color}`}>
+                  Tier {t.tier}
+                </span>
+                <span class="font-mono text-[11px]" style="color:var(--muted)">
+                  {t.ichorCost > 0 ? `${t.ichorCost.toLocaleString()} Ichor` : t.rarity}
+                </span>
+              </div>
+              <div class="text-lg font-extrabold group-hover:underline">{t.name}</div>
+              <div class="text-xs font-medium" style="color:var(--muted)">
+                {t.role} · {t.hearts} Hearts · {t.stats.totalPts} pts
+              </div>
+              <div class="font-mono text-[11px] pt-1" style="color:var(--muted)">
+                Spd {t.stats.moveSpeed}★ · Ext {t.stats.extraction}★ · SC {t.stats.skillCheck}★
+              </div>
+            </div>
+            <div class="text-xs font-bold flex items-center justify-between pt-2 border-t" style="border-color:var(--border);color:var(--fig-blue)">
+              <span>{t.bestTrinkets[0].primary}</span>
+              <span>Stats →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Interactive Ichor & Twisted Research Grind Calculator -->
+    <IchorCalcWidget defaultToon="vee" />
+
+    <!-- Interactive 4-Toon Lobby Synergy Builder + 1200x630 PNG Card -->
+    <SquadBuilderWidget />
+
+    <!-- Worked Comparison Table + E-E-A-T Key Takeaways & When to Skip -->
+    <section data-track-sec="meta_comparison" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--fig-purple)">
+          Worked Progression Benchmark (2026)
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold" style="color:var(--ink)">
+          Fastest Toon Unlock Path: Ichor, Research &amp; Hours
+        </h2>
+        <div class="dw-table-wrap">
+          <table class="dw-table">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Toon</th>
+                <th>Ichor Cost</th>
+                <th>Research / Mastery</th>
+                <th>Est. Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-mono font-bold">#1</td>
+                <td><a href="/toons/tisha/" class="font-bold underline" style="color:var(--fig-blue)">Tisha (A)</a></td>
+                <td class="font-mono">500 Ichor</td>
+                <td>0% Research</td>
+                <td class="font-mono">45 mins</td>
+              </tr>
+              <tr>
+                <td class="font-mono font-bold">#2</td>
+                <td><a href="/toons/rodger/" class="font-bold underline" style="color:var(--fig-blue)">Rodger (A)</a></td>
+                <td class="font-mono">1,000 Ichor</td>
+                <td>50% Twisted Rodger</td>
+                <td class="font-mono">2 hours</td>
+              </tr>
+              <tr>
+                <td class="font-mono font-bold">#3</td>
+                <td><a href="/toons/goob/" class="font-bold underline" style="color:var(--fig-blue)">Goob (S)</a></td>
+                <td class="font-mono">1,750 Ichor</td>
+                <td>50% Goob + Scraps 100%</td>
+                <td class="font-mono">3 hours</td>
+              </tr>
+              <tr>
+                <td class="font-mono font-bold">#4</td>
+                <td><a href="/toons/shelly/" class="font-bold underline" style="color:var(--fig-blue)">Shelly (S+)</a></td>
+                <td class="font-mono">4,250 Ichor</td>
+                <td>100% Shelly + Tisha 100%</td>
+                <td class="font-mono">5 hours</td>
+              </tr>
+              <tr>
+                <td class="font-mono font-bold">#5</td>
+                <td><a href="/toons/vee/" class="font-bold underline" style="color:var(--fig-blue)">Vee (S+)</a></td>
+                <td class="font-mono">4,500 Ichor</td>
+                <td>100% Vee + Brightney 100%</td>
+                <td class="font-mono">5 hours</td>
+              </tr>
+              <tr>
+                <td class="font-mono font-bold">#6</td>
+                <td><a href="/toons/pebble/" class="font-bold underline" style="color:var(--fig-blue)">Pebble (S+)</a></td>
+                <td class="font-mono">3,750 Ichor</td>
+                <td>100% Pebble + Toodles 100%</td>
+                <td class="font-mono">4.5 hours</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-5">
+        <div class="fig-block-lilac p-6 space-y-3">
+          <h3 class="text-lg font-extrabold">Key 2026 Progression Takeaways</h3>
+          <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+            <li>Redeem <code class="font-mono font-bold">ICHOR</code> (+50 Ichor) in the lobby before your first elevator run to cut Day-1 Tisha unlock time by 10%.</li>
+            <li>Never farm Main Twisted Research without <a href="/toons/rodger/" class="underline font-bold">Rodger</a> — his Detective passive doubles Research from 7% to 14% per floor.</li>
+            <li>A 4-player meta team clears Floor 20 in ~45 mins and banks 900 to 1,200 Ichor/hr.</li>
+            <li>Use our <a href="/calculator/" class="underline font-bold">Ichor Grind Calculator</a> to plan exact runs before spending Ichor on cosmetic skins.</li>
+          </ul>
+        </div>
+
+        <div class="fig-block-coral p-6 space-y-2">
+          <h3 class="text-lg font-extrabold">When to Skip &amp; Counterplay Warnings</h3>
+          <p class="text-sm leading-relaxed">
+            Skip buying Astro (5,000 Ichor) as your first Main Toon — Astro adds 0% direct extraction speed in disorganized public lobbies. Also skip third-party "free Robux/Ichor code generators"; BlushCrunch Studio only distributes codes inside the official <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline font-bold">roblox.com</a> game lobby.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Strategy Guides Grid -->
+    <section data-track-sec="guides_grid" class="space-y-5">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider font-bold" style="color:var(--fig-coral)">Answer-First Strategy Playbook</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold" style="color:var(--ink)">Dandy's World 2026 Guides</h2>
+        </div>
+        <a href="/guides/" class="fig-pill-secondary px-4 py-2 text-xs">All 5 Guides →</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {DW_GUIDES.map((g) => (
+          <a href={`/guides/${g.slug}/`} class="ui-card p-5 flex flex-col justify-between gap-3 transition">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span class="rounded-full px-2.5 py-0.5 font-bold text-white" style={`background:${g.accent}`}>{g.category}</span>
+                <span style="color:var(--muted)">{g.readMins} mins read</span>
+              </div>
+              <h3 class="text-base font-extrabold leading-snug" style="color:var(--ink)">{g.shortTitle}</h3>
+              <p class="text-xs leading-relaxed" style="color:var(--muted)">{g.quickAnswer}</p>
+            </div>
+            <span class="text-xs font-bold" style="color:var(--fig-blue)">Read Guide →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Affiliate Gear & Robux Showcase -->
+    <AffiliateShowcase
+      heading="Top Roblox Gear & Low-Ping Picks for Dandy's World (2026)"
+      subheading="Digital Robux gift cards ($10-$100), ping boosters for Pebble distraction loops, and spatial audio headsets for Blackout floors."
+      sourceTag="home_gear"
+    />
+
+    <!-- FAQ Section -->
+    <section data-track-sec="home_faq" class="fig-block-cream p-6 sm:p-8 space-y-5">
+      <h2 class="text-2xl sm:text-3xl font-extrabold">Frequently Asked Questions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {homeFaqs.map((f) => (
+          <div class="rounded-2xl border p-4 space-y-1.5" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            <h3 class="text-sm font-extrabold">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var filterWrap = document.getElementById('home-role-filters');
+      var cards = document.querySelectorAll('#home-toon-grid [data-toon-role]');
+      if (!filterWrap || !cards.length) return;
+      filterWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-role-filter]');
+        if (!btn) return;
+        var role = btn.getAttribute('data-role-filter');
+        filterWrap.querySelectorAll('[data-role-filter]').forEach(function (b) {
+          b.style.background = b === btn ? '#000000' : 'rgba(0,0,0,0.12)';
+          b.style.color = b === btn ? '#FFFFFF' : 'inherit';
+        });
+        cards.forEach(function (c) {
+          var r = c.getAttribute('data-toon-role');
+          c.style.display = role === 'All' || r === role ? '' : 'none';
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

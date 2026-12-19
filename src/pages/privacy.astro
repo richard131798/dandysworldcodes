@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PrivacyPolicy from '@mf/core/legal/PrivacyPolicy.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title="Privacy Policy | DW Codes"
+  description="Privacy Policy for Dandy's World Codes: scope of analytics, local browser storage, and user data rights."
+  fileName="Privacy_Policy.fig"
+>
+  <PrivacyPolicy site={SITE} />
+</BaseLayout>

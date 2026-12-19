@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IchorCalcWidget from '../../components/IchorCalcWidget.astro';
+import { SITE } from '../../config/site';
+import { DW_TOONS, ROBLOX_GAME_URL } from '../../data/dw-data';
+
+const mainToons = DW_TOONS.filter((t) => t.rarity === 'Main');
+
+const faqs = [
+  {
+    q: 'How accurate is the Ichor & Research Grind Calculator?',
+    a: 'It uses verified 2026 payout rates (+10 Ichor/machine, +5/floor, +5/ability, +2/capsule) and exact Rodger 2x Research scaling (+14% per floor encounter vs +7% standard).',
+  },
+  {
+    q: 'How much total Ichor do all 5 Main Toons cost combined?',
+    a: 'Pebble (3,750) + Shelly (4,250) + Vee (4,500) + Sprout (4,500) + Astro (5,000) total exactly 22,000 Ichor—roughly 22 to 25 hours of coordinated Floor 15+ farming.',
+  },
+  {
+    q: 'Does Rodger double Ichor or only Twisted Research?',
+    a: 'Rodger only doubles Twisted Research (+2% per capsule and +10% per encounter). Ichor payouts remain identical across all Toons.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: "Dandy's World Ichor & Research Calculator",
+    url: `${SITE.url}/calculator/`,
+    applicationCategory: 'UtilityApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Ichor Calculator', item: `${SITE.url}/calculator/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Dandy's World Ichor & Research Calculator (2026)"
+  description="Calculate exact Ichor runs, farming hours, and Rodger 2x Twisted Research encounters needed to unlock Pebble, Vee, Shelly, Astro, and Sprout."
+  jsonLd={jsonLd}
+  fileName="Ichor_Calculator_2026.fig"
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+    <header class="space-y-3">
+      <div class="inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase" style="background:var(--surface);border:1px solid var(--border);color:var(--fig-blue)">
+        Interactive Grind Estimator · 2026 Payout Math
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Ichor &amp; Twisted Research Grind Calculator
+      </h1>
+      <p class="text-base max-w-3xl leading-relaxed" style="color:var(--muted)">
+        Select any <a href={ROBLOX_GAME_URL} target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--fig-blue)">Dandy's World (roblox.com)</a> Toon, enter your current Ichor and Research %, and see exact runs and hours remaining. Don't forget to redeem <a href="/codes/" class="underline font-semibold" style="color:var(--fig-green)">active code ICHOR (+50 Ichor)</a> first.
+      </p>
+    </header>
+
+    <IchorCalcWidget defaultToon="pebble" />
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-extrabold" style="color:var(--ink)">2026 Main Toon Unlock Cost &amp; Research Table</h2>
+      <div class="dw-table-wrap">
+        <table class="dw-table">
+          <thead>
+            <tr>
+              <th>Main Toon</th>
+              <th>Ichor Cost</th>
+              <th>Hours @ 900/hr</th>
+              <th>Research Floors (Rodger 2x)</th>
+              <th>Mastery Prerequisite</th>
+            </tr>
+          </thead>
+          <tbody>
+            {mainToons.map((t) => (
+              <tr>
+                <td><a href={`/toons/${t.slug}/`} class="font-extrabold underline" style="color:var(--fig-blue)">{t.name} ({t.tier})</a></td>
+                <td class="font-mono font-bold">{t.ichorCost.toLocaleString()} Ichor</td>
+                <td class="font-mono">{(t.ichorCost / 900).toFixed(1)} hours</td>
+                <td class="font-mono">8 floors (14%/floor)</td>
+                <td class="text-xs">{t.masteryReq}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="fig-block-lime p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">4 Ways to Cut Unlock Time by 40%</h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+          <li><strong>Run Rodger until 100% Research:</strong> Cuts Main Twisted encounters from 15 floors down to 8 floors (saving 8 to 12 hours per Main).</li>
+          <li><strong>Push Past Floor 15:</strong> Higher machine counts (7 to 10 per floor) raise Ichor per minute by 45% vs resetting at Floor 5.</li>
+          <li><strong>Trigger Active Skills Every Floor:</strong> Easy +5 Ichor per floor (+75 Ichor in a 15-floor run) with zero extra time.</li>
+          <li><strong>Check Active Codes:</strong> Redeem <code class="font-mono font-bold">ICHOR</code> (+50 Ichor) and seasonal codes from our <a href="/codes/" class="underline font-bold">Codes Vault</a>.</li>
+        </ul>
+      </div>
+
+      <div class="fig-block-coral p-6 space-y-3">
+        <h2 class="text-xl font-extrabold">When to Skip Grinding Solo</h2>
+        <p class="text-sm leading-relaxed">
+          Solo runs average only 400 to 550 Ichor/hr and expose you to 100% of Twisted aggro past Floor 8. Skip solo grinding unless you are finishing a quick Mastery milestone—joining a 4-Toon squad on our <a href="/tier-list/" class="underline font-bold">Tier List &amp; Synergy Builder</a> doubles your hourly Ichor payout and unlocks Main Twisteds on Floor 5+ twice as fast.
+        </p>
+        <div class="pt-2">
+          <a href="/#ichor-calc" class="fig-pill-primary px-4 py-2 text-xs">Return to Full Studio →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="fig-block-cream p-6 space-y-4">
+      <h2 class="text-2xl font-extrabold">Calculator FAQ</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {faqs.map((f) => (
+          <div class="rounded-2xl border p-4 space-y-1.5" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            <h3 class="text-sm font-extrabold">{f.q}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

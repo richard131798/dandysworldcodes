@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TermsOfService from '@mf/core/legal/TermsOfService.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title="Terms of Service | DW Codes"
+  description="Terms of Service for Dandy's World Codes covering free browser tools, editorial accuracy, and affiliate disclosures."
+  fileName="Terms_of_Service.fig"
+>
+  <TermsOfService site={SITE} />
+</BaseLayout>
